@@ -1,0 +1,147 @@
+import java.util.Scanner;
+
+// Encapsulation
+class Customer {
+    private String name;
+    private int age;
+    private double income;
+    private int creditScore;
+
+    public Customer(String name, int age, double income, int creditScore) {
+        this.name = name;
+        this.age = age;
+        this.income = income;
+        this.creditScore = creditScore;
+    }
+
+    public String getName() { return name; }
+    public int getAge() { return age; }
+    public double getIncome() { return income; }
+    public int getCreditScore() { return creditScore; }
+}
+
+// Abstraction
+abstract class LoanEngine {
+    public abstract boolean checkEligibility(Customer c);
+    public abstract String getRejectionReason(Customer c);
+}
+
+// Inheritance + Method Overriding
+class PersonalLoanEngine extends LoanEngine {
+    @Override
+    public boolean checkEligibility(Customer c) {
+        return c.getAge() >= 21 && c.getIncome() >= 20000 && c.getCreditScore() >= 650;
+    }
+
+    @Override
+    public String getRejectionReason(Customer c) {
+        String reason = "";
+        if (c.getAge() < 21) reason += "Age must be at least 21 years.\n";
+        if (c.getIncome() < 20000) reason += "Minimum income required is Rs:20,000.\n";
+        if (c.getCreditScore() < 650) reason += "Credit score must be at least 650.\n";
+        return reason;
+    }
+}
+
+class HomeLoanEngine extends LoanEngine {
+    @Override
+    public boolean checkEligibility(Customer c) {
+        return c.getAge() >= 25 && c.getIncome() >= 30000 && c.getCreditScore() >= 680;
+    }
+
+    @Override
+    public String getRejectionReason(Customer c) {
+        String reason = "";
+        if (c.getAge() < 25) reason += "Age must be at least 25 years.\n";
+        if (c.getIncome() < 30000) reason += "Minimum income required is Rs:30,000.\n";
+        if (c.getCreditScore() < 680) reason += "Credit score must be at least 680.\n";
+        return reason;
+    }
+}
+
+class EducationLoanEngine extends LoanEngine {
+    @Override
+    public boolean checkEligibility(Customer c) {
+        return c.getAge() >= 18 && c.getIncome() >= 10000 && c.getCreditScore() >= 600;
+    }
+
+    @Override
+    public String getRejectionReason(Customer c) {
+        String reason = "";
+        if (c.getAge() < 18) reason += "Age must be at least 18 years.\n";
+        if (c.getIncome() < 10000) reason += "Minimum income required is Rs:10,000.\n";
+        if (c.getCreditScore() < 600) reason += "Credit score must be at least 600.\n";
+        return reason;
+    }
+}
+
+// Result Printer Module
+class ResultPrinter {
+    public void print(String loanType, Customer c, boolean eligible, String reason) {
+        System.out.println("\n----- Loan Eligibility Result -----");
+        System.out.println("Customer Name : " + c.getName());
+        System.out.println("Loan Type     : " + loanType);
+        System.out.println("Status        : " + (eligible ? "APPROVED " : "REJECTED "));
+
+        if (!eligible) {
+            System.out.println("\nReason(s) for Rejection:");
+            System.out.print(reason);
+        }
+        System.out.println("-----------------------------------");
+    }
+}
+
+// Main Module
+public class Main {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("=== Bank Loan Eligibility Checker ===");
+
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Age: ");
+        int age = sc.nextInt();
+
+        System.out.print("Enter Monthly Income: ");
+        double income = sc.nextDouble();
+
+        System.out.print("Enter Credit Score (300-900): ");
+        int score = sc.nextInt();
+
+        System.out.println("\nSelect Loan Type:");
+        System.out.println("1. Personal Loan");
+        System.out.println("2. Home Loan");
+        System.out.println("3. Educational Loan");
+        System.out.print("Enter your choice: ");
+        int choice = sc.nextInt();
+
+        Customer customer = new Customer(name, age, income, score);
+
+        LoanEngine engine;
+        String loanType;
+
+        if (choice == 2) {
+            engine = new HomeLoanEngine();
+            loanType = "Home Loan";
+        } 
+        else if (choice == 3) {
+            engine = new EducationLoanEngine();
+            loanType = "Educational Loan";
+        } 
+        else {
+            engine = new PersonalLoanEngine();
+            loanType = "Personal Loan";
+        }
+
+        boolean eligible = engine.checkEligibility(customer);
+        String reason = eligible ? "" : engine.getRejectionReason(customer);
+
+        ResultPrinter printer = new ResultPrinter();
+        printer.print(loanType, customer, eligible, reason);
+
+        sc.close();
+    }
+}
